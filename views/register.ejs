@@ -1,0 +1,13 @@
+<h1>Créer un compte</h1>
+
+<form method="post" action="/register" class="stack">
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="Mot de passe" required>
+    <button>Créer un compte</button>
+</form>
+
+<% if (error) { %>
+    <p class="error"><%= error %></p>
+<% } %>
+
+<p>Déjà un compte ? <a href="/login">Créer un compte</a></p>

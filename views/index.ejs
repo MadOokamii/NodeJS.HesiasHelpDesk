@@ -1,0 +1,9 @@
+<% if (user) { %>
+  <form method="post" action="/logout">
+    <%= user.email %>
+    <button>Déconnexion</button>
+  </form>
+<% } %>
+<form method="post" action="/logout">
+    <button>Déconnexion</button>
+</form>

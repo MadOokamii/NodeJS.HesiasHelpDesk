@@ -7,7 +7,8 @@ try {
 
     console.log("Début de l'opération de seed de la base de données...");
 // Vérifie si les tables contiennent déjà des données
-// afin d'éviter les doublons et les conflits d'unicité.    const numberOfUsers = await prisma.user.count();
+// afin d'éviter les doublons et les conflits d'unicité.    
+    const numberOfUsers = await prisma.user.count();
     const numberOfTickets = await prisma.ticket.count();
     const numberOfComments = await prisma.comment.count();
 // Si la base de données contient déjà des données, le script de seed ne sera pas exécuté pour éviter d'écraser les données existantes.
