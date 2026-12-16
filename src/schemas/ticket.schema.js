@@ -1,0 +1,10 @@
+import * as z from "zod";
+
+export const createTicketSchema = z.object({
+    // Validation du titre
+    title: z.string().trim().min(1),
+    // Validation de la description
+    description: z.string().trim().min(1),
+    // Validation de la priorité
+    priority: z.enum(["BASSE", "NORMALE", "HAUTE"])
+});

@@ -1,9 +1,35 @@
+<h1>Hesias Helpdesk</h1>
 <% if (user) { %>
+    <p>Rôle : <%= user.role %></p>
+
   <form method="post" action="/logout">
     <%= user.email %>
     <button>Déconnexion</button>
   </form>
 <% } %>
-<form method="post" action="/logout">
-    <button>Déconnexion</button>
+
+
+<h2>Créer un ticket</h2>
+
+<form method="post" action="/tickets">
+
+<label for="title">Titre</label>
+<input id="title" name="title" type="text" required>
+
+<label for="description">Description</label>
+<textarea id="description" name="description" rows="5" required></textarea>
+
+<label for="priority">Priorité</label>
+<select id="priority" name="priority">
+    <option value="BASSE">Basse</option>
+    <option value="NORMALE" selected>Normale</option>
+    <option value="HAUTE">Haute</option>
+
+</select>
+
+    <button type="submit">Créer le ticket</button>
 </form>
+
+<% if (error) { %>
+    <p class="error"><%= error %></p>
+<% } %>
