@@ -8,3 +8,8 @@ export const createTicketSchema = z.object({
     // Validation de la priorité
     priority: z.enum(["BASSE", "NORMALE", "HAUTE"])
 });
+
+export const ticketFilterSchema = z.object({
+    status: z.enum(["OUVERT", "EN_COURS", "RESOLU", "FERME"]).optional()
+
+});

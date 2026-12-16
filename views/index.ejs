@@ -33,3 +33,16 @@
 <% if (error) { %>
     <p class="error"><%= error %></p>
 <% } %>
+
+<h2>Liste des tickets</h2>
+
+<% tickets.forEach(ticket => { %>
+
+    <h3><%= ticket.title %></h3>
+    <p>ID : <%= ticket.id %></p>
+    <p>Priorité : <%= ticket.priority %></p>
+    <p>Statut : <%= ticket.status %></p>
+    <p>Nombre de commentaires : <%= ticket._count.comments %></p>
+
+
+<% }); %>
