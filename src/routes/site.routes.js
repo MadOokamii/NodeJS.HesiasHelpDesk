@@ -1,8 +1,8 @@
 // importe la fonctionnalité Router d'express
 import { Router } from 'express'
 import { requireAuth } from "../middlewares/auth.js";
-import { updateTicketStatusSchema,createTicketSchema, ticketFilterSchema, ticketIdSchema } from "../schemas/ticket.schema.js";
-import { updateTicketStatus,createTicket, loadTickets, loadTicket, assignTicket } from "../services/tickets.service.js";
+import { updateTicketStatusSchema, createTicketSchema, ticketFilterSchema, ticketIdSchema } from "../schemas/ticket.schema.js";
+import { updateTicketStatus, createTicket, loadTickets, loadTicket, assignTicket } from "../services/tickets.service.js";
 import { HttpError } from "../HttpError.js";
 
 // Crée un groupe de routes utilisable depuis un autre fichier
@@ -69,7 +69,7 @@ router.post("/tickets/:id/assign", requireAuth, async (req, res) => {
     if (!result.success) {
         throw new HttpError(400, "Identifiant du ticket invalide");
     }
-    const ticket = await assignTicket({id : result.data.id, user :  req.user });
+    const ticket = await assignTicket({ id: result.data.id, user: req.user });
 
     res.redirect(`/tickets/${ticket.id}`);
 });
@@ -80,15 +80,16 @@ router.post("/tickets/:id/status", requireAuth, async (req, res) => {
     const idResult = ticketIdSchema.safeParse(req.params);
 
     const statusResult = updateTicketStatusSchema.safeParse(req.body);
+    console.log("Données reçues :", req.body);
+    console.log("Validation Zod :", statusResult);
+    if (!idResult.success) { throw new HttpError(400, "Identifiant du ticket invalide") }
+    if (!statusResult.success) { throw new HttpError(400, "Statut du ticket invalide") }
 
-if (!idResult.success) { throw new HttpError(400, "Identifiant du ticket invalide") }
-if (!statusResult.success) {throw new HttpError(400, "Statut du ticket invalide")}
+    const ticket = await updateTicketStatus({
+        id: idResult.data.id,
+        user: req.user,
+        status: statusResult.data.status
+    });
 
-const ticket = await updateTicketStatus({
-    id: idResult.data.id,
-    user: req.user,
-    status: statusResult.data.status
-});
-
-res.redirect(`/tickets/${ticket.id}`);
+    res.redirect(`/tickets/${ticket.id}`);
 });

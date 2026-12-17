@@ -17,7 +17,7 @@ export const ticketIdSchema = z.object({
     id: z.coerce.number().int().positive()
 });
 
-export const updateTicketStatusSchema = z.enum({
-    status: z.object(["OUVERT", "EN_COURS", "RESOLU", "FERME"])
-})
+export const updateTicketStatusSchema = z.object({
+    status: z.enum(["OUVERT", "EN_COURS", "RESOLU", "FERME"])
+});
 

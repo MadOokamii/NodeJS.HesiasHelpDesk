@@ -29,6 +29,30 @@
 </form>
 <% } %>
 
+<% if ((user.role === "TECH" || user.role === "ADMIN") && (ticket.status === "EN_COURS")) { %>
+
+<form method="POST" action="/tickets/<%= ticket.id %>/status">
+    <input type="hidden" name="status" value="RESOLU">
+    <button type="submit">Résoudre le ticket</button>
+</form>
+<% } %>
+
+<% if ((user.role === "TECH" || user.role === "ADMIN") && (ticket.status === "RESOLU")) { %>
+
+<form method="POST" action="/tickets/<%= ticket.id %>/status">
+    <input type="hidden" name="status" value="FERME">
+    <button type="submit">Fermer le ticket</button>
+</form>
+<% } %>
+
+<% if ((ticket.authorId === user.id) && (ticket.status === "RESOLU")) { %>
+
+<form method="POST" action="/tickets/<%= ticket.id %>/status">
+    <input type="hidden" name="status" value="OUVERT">
+    <button type="submit">Rouvrir le ticket</button>
+</form>
+<% } %>
+
 <h2>Commentaires (<%= ticket.comments.length %>)</h2>
 <% ticket.comments.forEach(comment=> { %>
 
