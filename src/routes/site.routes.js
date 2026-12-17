@@ -80,6 +80,7 @@ router.post("/tickets/:id/status", requireAuth, async (req, res) => {
     const idResult = ticketIdSchema.safeParse(req.params);
 
     const statusResult = updateTicketStatusSchema.safeParse(req.body);
+  
     console.log("Données reçues :", req.body);
     console.log("Validation Zod :", statusResult);
     if (!idResult.success) { throw new HttpError(400, "Identifiant du ticket invalide") }

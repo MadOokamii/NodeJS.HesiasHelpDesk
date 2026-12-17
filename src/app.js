@@ -13,7 +13,7 @@ import cookieParser from 'cookie-parser';
 //utilise le middleware du même nom
 import { loadUser } from "./middlewares/auth.js";
 
-
+import { router as apiRouter } from "./routes/api.routes.js";
 import { router as adminRouter } from "./routes/admin.routes.js";
 
 //création de l'application en permettant son utilisation à un autre fichier
@@ -35,6 +35,8 @@ app.use('/', siteRouter)
 
 
 app.use("/", adminRouter);
+
+app.use("/api", apiRouter);
 
 
 // importe les middlewares de gestion d'erreurs
