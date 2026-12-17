@@ -10,6 +10,6 @@ export const createTicketSchema = z.object({
 });
 
 export const ticketFilterSchema = z.object({
-    status: z.enum(["OUVERT", "EN_COURS", "RESOLU", "FERME"]).optional()
+    status: z.enum(["OUVERT", "EN_COURS", "RESOLU", "FERME"]).optional().or(z.literal(""))
 
 });
