@@ -7,72 +7,77 @@
         <%= user.email %>
             <button>Déconnexion</button>
     </form>
-    <% } %>
+    <% if (user.role==="ADMIN" ) { %>
 
+        <a href="/admin">Administration des utilisateurs</a>
 
-        <h2>Créer un ticket</h2>
-
-        <form method="post" action="/tickets">
-
-            <label for="title">Titre</label>
-            <input id="title" name="title" type="text" required>
-
-            <label for="description">Description</label>
-            <textarea id="description" name="description" rows="5" required></textarea>
-
-            <label for="priority">Priorité</label>
-            <select id="priority" name="priority">
-                <option value="BASSE">Basse</option>
-                <option value="NORMALE" selected>Normale</option>
-                <option value="HAUTE">Haute</option>
-
-            </select>
-
-            <button type="submit">Créer le ticket</button>
-        </form>
-
-        <% if (error) { %>
-            <p class="error">
-                <%= error %>
-            </p>
+        <% } %>
             <% } %>
 
-                <h2>Liste des tickets</h2>
-                <p>Nombre total de tickets : <%= tickets.length %>
-                </p>
-                <form method="get" action="/">
-                    <label for="status">Filtrer par statut</label>
-                    <select id="status" name="status">
-                        <option value="" <%=status==="" ? "selected" : "" %>>
-                            Tous les tickets
-                        </option>
-                        <option value="OUVERT" <%=status==="OUVERT" ? "selected" : "" %>>
-                            Ouvert
-                        </option>
-                        <option value="EN_COURS" <%=status==="EN_COURS" ? "selected" : "" %>>
-                            En cours
-                        </option>
-                        <option value="RESOLU" <%=status==="RESOLU" ? "selected" : "" %>>
-                            Résolu
-                        </option>
-                        <option value="FERME" <%=status==="FERME" ? "selected" : "" %>>
-                            Fermé
-                        </option>
-                    </select>
-                    <button type="submit">Filtrer</button>
 
+                <h2>Créer un ticket</h2>
+
+                <form method="post" action="/tickets">
+
+                    <label for="title">Titre</label>
+                    <input id="title" name="title" type="text" required>
+
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="5" required></textarea>
+
+                    <label for="priority">Priorité</label>
+                    <select id="priority" name="priority">
+                        <option value="BASSE">Basse</option>
+                        <option value="NORMALE" selected>Normale</option>
+                        <option value="HAUTE">Haute</option>
+
+                    </select>
+
+                    <button type="submit">Créer le ticket</button>
                 </form>
-                <% tickets.forEach(ticket=> { %>
-                    <h3><a href="/tickets/<%= ticket.id %>">
-                        <%= ticket.title %>
-                    </a></h3>
-                    
-                    <p>ID : <%= ticket.id %>
+
+                <% if (error) { %>
+                    <p class="error">
+                        <%= error %>
                     </p>
-                    <p>Priorité : <%= ticket.priority %>
-                    </p>
-                    <p>Statut : <%= ticket.status %>
-                    </p>
-                    <p>Nombre de commentaires : <%= ticket._count.comments %>
-                    </p>
-                    <% }); %>
+                    <% } %>
+
+                        <h2>Liste des tickets</h2>
+                        <p>Nombre total de tickets : <%= tickets.length %>
+                        </p>
+                        <form method="get" action="/">
+                            <label for="status">Filtrer par statut</label>
+                            <select id="status" name="status">
+                                <option value="" <%=status==="" ? "selected" : "" %>>
+                                    Tous les tickets
+                                </option>
+                                <option value="OUVERT" <%=status==="OUVERT" ? "selected" : "" %>>
+                                    Ouvert
+                                </option>
+                                <option value="EN_COURS" <%=status==="EN_COURS" ? "selected" : "" %>>
+                                    En cours
+                                </option>
+                                <option value="RESOLU" <%=status==="RESOLU" ? "selected" : "" %>>
+                                    Résolu
+                                </option>
+                                <option value="FERME" <%=status==="FERME" ? "selected" : "" %>>
+                                    Fermé
+                                </option>
+                            </select>
+                            <button type="submit">Filtrer</button>
+
+                        </form>
+                        <% tickets.forEach(ticket=> { %>
+                            <h3><a href="/tickets/<%= ticket.id %>">
+                                    <%= ticket.title %>
+                                </a></h3>
+
+                            <p>ID : <%= ticket.id %>
+                            </p>
+                            <p>Priorité : <%= ticket.priority %>
+                            </p>
+                            <p>Statut : <%= ticket.status %>
+                            </p>
+                            <p>Nombre de commentaires : <%= ticket._count.comments %>
+                            </p>
+                            <% }); %>

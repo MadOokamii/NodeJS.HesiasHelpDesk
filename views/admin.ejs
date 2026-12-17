@@ -1,0 +1,38 @@
+<a href="/">Retour à la liste des tickets</a>
+
+<h1>Administration des utilisateurs</h1>
+
+<p>Nombre d'utilisateurs : <%= users.length %>
+</p>
+
+<% users.forEach(account=> { %>
+
+    <p>Identifiant : <%= account.id %>
+    </p>
+    <p>Adresse Email : <%= account.email %>
+    </p>
+    <p>Rôle Actuel : <%= account.role %>
+    </p>
+    <p>Date de création : <%= account.createdAt %>
+    </p>
+
+    <% if (account.id !==user.id) { %>
+
+        <form method="POST" action="/admin/users/<%= account.id %>/role">
+            <select name="role">
+                <option value="USER" <%=account.role==="USER" ? "selected" : "" %>>
+                    User</option>
+                <option value="TECH" <%=account.role==="TECH" ? "selected" : "" %>>Technicien</option>
+                <option value="ADMIN" <%=account.role==="ADMIN" ? "selected" : "" %>>Admin</option>
+            </select>
+
+
+            <button type="submit">Modifier le rôle</button>
+
+        </form>
+        <form method="POST" action="/admin/users/<%= account.id %>/delete">
+            <button type="submit">Supprimer le compte</button>
+        </form>
+
+        <% } %>
+            <% }); %>
