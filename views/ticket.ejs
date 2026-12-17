@@ -64,3 +64,9 @@
     <p>Date de publication : <%= comment.createdAt %>
     </p>
     <% }); %>
+
+    <% if (ticket.status !== "FERME") { %>
+    <form method="POST" action="/tickets/<%= ticket.id %>/comments">
+    <textarea name="text" required></textarea>
+    <button type="submit">Publier le commentaire</button>
+</form><% } %>

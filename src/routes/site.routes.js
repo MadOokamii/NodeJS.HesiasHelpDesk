@@ -1,8 +1,8 @@
 // importe la fonctionnalité Router d'express
 import { Router } from 'express'
 import { requireAuth } from "../middlewares/auth.js";
-import { updateTicketStatusSchema, createTicketSchema, ticketFilterSchema, ticketIdSchema } from "../schemas/ticket.schema.js";
-import { updateTicketStatus, createTicket, loadTickets, loadTicket, assignTicket } from "../services/tickets.service.js";
+import { createCommentSchema, updateTicketStatusSchema, createTicketSchema, ticketFilterSchema, ticketIdSchema } from "../schemas/ticket.schema.js";
+import { createComment, updateTicketStatus, createTicket, loadTickets, loadTicket, assignTicket } from "../services/tickets.service.js";
 import { HttpError } from "../HttpError.js";
 
 // Crée un groupe de routes utilisable depuis un autre fichier
@@ -92,4 +92,24 @@ router.post("/tickets/:id/status", requireAuth, async (req, res) => {
     });
 
     res.redirect(`/tickets/${ticket.id}`);
+});
+router.post("/tickets/:id/comments", requireAuth, async (req, res) => {
+    const idResult = ticketIdSchema.safeParse(req.params);
+    const commentResult = createCommentSchema.safeParse(req.body);
+
+if (!idResult.success) {
+    throw new HttpError(400, "Identifiant du ticket invalide");
+}
+
+if (!commentResult.success) {
+    throw new HttpError(400, "Commentaire invalide");
+}
+
+    const comment = await createComment({
+        id: idResult.data.id,
+        user: req.user,
+        text: commentResult.data.text
+    });
+
+res.redirect(`/tickets/${comment.ticketId}`);
 });

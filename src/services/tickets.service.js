@@ -163,19 +163,19 @@ export async function updateTicketStatus({ id, user, status }) {
             throw new HttpError(403, "Seul un technicien ou administrateur peut modifier le statut de ce ticket")
     }
     const isValidTransition = (ticket.status === "EN_COURS" && status === "RESOLU") || (ticket.status === "RESOLU" && status === "FERME") ||
-    isReopening;
+        isReopening;
     if (!isValidTransition) {
-        throw new HttpError(409,"Transition de statut interdite")
+        throw new HttpError(409, "Transition de statut interdite")
     }
     const data = {
-    status: status
-};
+        status: status
+    };
 
-if (isReopening) {
-    data.technicianId = null;
-}
+    if (isReopening) {
+        data.technicianId = null;
+    }
 
-try {
+    try {
         return await prisma.ticket.update({
             where: {
                 id: ticket.id,
@@ -192,6 +192,31 @@ try {
 
         throw error;
 
-}
+    }
 
+}
+export async function createComment({ id, user, text }) {
+    const ticket = await loadTicket({
+        id: id,
+        user: user,
+    });
+    if (ticket.status === "FERME") {
+        throw new HttpError(409, "Impossible de commenter un ticket fermé");
+    }
+    
+    return prisma.$transaction(async (tx) => {
+
+const result = await tx.ticket.updateMany({
+    where: { id: ticket.id, status: {not: "FERME"} },
+    data: { updatedAt: new Date() }
+});
+if (result.count === 0){throw new HttpError(409,"Le ticket a été fermé ou supprimé entre-temps")}
+        return tx.comment.create({
+            data: {
+                text: text,
+                authorId: user.id,
+                ticketId: ticket.id
+            }
+         });
+    });
 }

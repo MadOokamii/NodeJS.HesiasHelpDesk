@@ -21,3 +21,6 @@ export const updateTicketStatusSchema = z.object({
     status: z.enum(["OUVERT", "EN_COURS", "RESOLU", "FERME"])
 });
 
+export const createCommentSchema = z.object({
+    text: z.string().trim().min(1)
+})
