@@ -144,3 +144,54 @@ export async function assignTicket({ id, user }) {
         throw error;
     }
 }
+export async function updateTicketStatus({ id, user, status }) {
+    const ticket = await loadTicket({
+        id: id,
+        user: user
+    });
+    if (ticket.status === "FERME") {
+        throw new HttpError(409, "Un ticket fermé ne peut plus être modifié")
+    }
+    const isReopening = ticket.status === "RESOLU" && status === "OUVERT";
+    if (isReopening) {
+
+        if (ticket.authorId !== user.id)
+            throw new HttpError(403, "Seul l'auteur peut rouvrir ce ticket")
+    } else {
+
+        if (user.role !== "ADMIN" && user.role !== "TECH")
+            throw new HttpError(403, "Seul un technicien ou administrateur peut modifier le statut de ce ticket")
+    }
+    const isValidTransition = (ticket.status === "EN_COURS" && status === "RESOLU") || (ticket.status === "RESOLU" && status === "FERME") ||
+    isReopening;
+    if (!isValidTransition) {
+        throw new HttpError(409,"Transition de statut interdite")
+    }
+    const data = {
+    status: status
+};
+
+if (isReopening) {
+    data.technicianId = null;
+}
+
+try {
+        return await prisma.ticket.update({
+            where: {
+                id: ticket.id,
+                status: ticket.status,
+                technicianId: ticket.technicianId
+            },
+            data: data
+        });
+    } catch (error) {
+        if (error.code === "P2025") {
+            throw new HttpError(409, "Le ticket a été modifié ou supprimé. Actualisez la page.");
+
+        }
+
+        throw error;
+
+}
+
+}

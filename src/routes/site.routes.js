@@ -1,8 +1,8 @@
 // importe la fonctionnalité Router d'express
 import { Router } from 'express'
 import { requireAuth } from "../middlewares/auth.js";
-import { createTicketSchema, ticketFilterSchema, ticketIdSchema } from "../schemas/ticket.schema.js";
-import { createTicket, loadTickets, loadTicket, assignTicket } from "../services/tickets.service.js";
+import { updateTicketStatusSchema,createTicketSchema, ticketFilterSchema, ticketIdSchema } from "../schemas/ticket.schema.js";
+import { updateTicketStatus,createTicket, loadTickets, loadTicket, assignTicket } from "../services/tickets.service.js";
 import { HttpError } from "../HttpError.js";
 
 // Crée un groupe de routes utilisable depuis un autre fichier
@@ -72,4 +72,23 @@ router.post("/tickets/:id/assign", requireAuth, async (req, res) => {
     const ticket = await assignTicket({id : result.data.id, user :  req.user });
 
     res.redirect(`/tickets/${ticket.id}`);
+});
+
+router.post("/tickets/:id/status", requireAuth, async (req, res) => {
+
+
+    const idResult = ticketIdSchema.safeParse(req.params);
+
+    const statusResult = updateTicketStatusSchema.safeParse(req.body);
+
+if (!idResult.success) { throw new HttpError(400, "Identifiant du ticket invalide") }
+if (!statusResult.success) {throw new HttpError(400, "Statut du ticket invalide")}
+
+const ticket = await updateTicketStatus({
+    id: idResult.data.id,
+    user: req.user,
+    status: statusResult.data.status
+});
+
+res.redirect(`/tickets/${ticket.id}`);
 });
