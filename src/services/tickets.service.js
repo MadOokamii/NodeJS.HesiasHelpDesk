@@ -107,3 +107,40 @@ export async function loadTicket({ id, user }) {
 
     return ticket;
 }
+export async function assignTicket({ id, user }) {
+    if (user.role !== "TECH" && user.role !== "ADMIN") {
+        throw new HttpError(403, "Accès réservé aux techniciens et administrateurs");
+    }
+    const ticket = await loadTicket(
+        {
+            id: id,
+            user: user
+        }
+    )
+    if (ticket.status === "FERME" || ticket.status === "RESOLU") {
+        throw new HttpError(409, "Ce ticket ne peut pas être pris en charge");
+    }
+    if (ticket.technicianId !== null && ticket.technicianId !== user.id && user.role !== "ADMIN") {
+        throw new HttpError(403, "Ce ticket est déjà assigné à un autre technicien");
+    }
+    try {
+        return await prisma.ticket.update({
+            where: {
+                id: ticket.id,
+                status: ticket.status,
+                technicianId: ticket.technicianId
+            },
+            data: {
+                technicianId: user.id,
+                status: "EN_COURS"
+            }
+        });
+    } catch (error) {
+        if (error.code === "P2025") {
+            throw new HttpError(409, "Le ticket a été modifié ou supprimé. Actualisez la page.");
+
+        }
+
+        throw error;
+    }
+}

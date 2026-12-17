@@ -22,6 +22,13 @@
 <p>Technicien : <%= ticket.technician ? ticket.technician.email : "Non assigné" %>
 </p>
 
+<% if ((user.role === "TECH" || user.role === "ADMIN") && (ticket.status === "OUVERT" || ticket.status === "EN_COURS") && (ticket.technicianId === null || ticket.technicianId === user.id || user.role === "ADMIN")) { %>
+
+<form method="POST" action="/tickets/<%= ticket.id %>/assign">
+    <button type="submit">Prendre en charge</button>
+</form>
+<% } %>
+
 <h2>Commentaires (<%= ticket.comments.length %>)</h2>
 <% ticket.comments.forEach(comment=> { %>
 

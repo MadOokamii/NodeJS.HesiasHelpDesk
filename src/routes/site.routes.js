@@ -2,7 +2,7 @@
 import { Router } from 'express'
 import { requireAuth } from "../middlewares/auth.js";
 import { createTicketSchema, ticketFilterSchema, ticketIdSchema } from "../schemas/ticket.schema.js";
-import { createTicket, loadTickets, loadTicket } from "../services/tickets.service.js";
+import { createTicket, loadTickets, loadTicket, assignTicket } from "../services/tickets.service.js";
 import { HttpError } from "../HttpError.js";
 
 // Crée un groupe de routes utilisable depuis un autre fichier
@@ -58,7 +58,18 @@ router.get("/tickets/:id", requireAuth, async (req, res) => {
         user: req.user
     })
     res.render("ticket", {
-    error: null,
-    ticket: ticket
+        error: null,
+        ticket: ticket
+    });
 });
+
+router.post("/tickets/:id/assign", requireAuth, async (req, res) => {
+
+    const result = ticketIdSchema.safeParse(req.params);
+    if (!result.success) {
+        throw new HttpError(400, "Identifiant du ticket invalide");
+    }
+    const ticket = await assignTicket({id : result.data.id, user :  req.user });
+
+    res.redirect(`/tickets/${ticket.id}`);
 });
