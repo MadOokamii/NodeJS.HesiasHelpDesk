@@ -1,8 +1,9 @@
 {
   "name": "hesias-helpdesk",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Application de gestion de tickets d'incident",
+  "main": "src/server.js",
+  "private": true,
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/server.js",
@@ -12,6 +13,9 @@
   "author": "",
   "license": "ISC",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.1",
     "@prisma/client": "^7.10.1",
