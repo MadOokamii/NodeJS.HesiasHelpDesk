@@ -43,7 +43,10 @@
                     <% } %>
 
                         <h2>Liste des tickets</h2>
-                        <p>Nombre total de tickets : <%= tickets.length %>
+                        <p>Nombre total de tickets :
+                            <span id="ticket-count">
+                                <%= tickets.length %>
+                            </span>
                         </p>
                         <form method="get" action="/">
                             <label for="status">Filtrer par statut</label>
@@ -65,19 +68,84 @@
                                 </option>
                             </select>
                             <button type="submit">Filtrer</button>
-
                         </form>
-                        <% tickets.forEach(ticket=> { %>
-                            <h3><a href="/tickets/<%= ticket.id %>">
-                                    <%= ticket.title %>
-                                </a></h3>
+                        <div id="tickets-list">
+                            <% tickets.forEach(ticket=> { %>
+                                <h3><a href="/tickets/<%= ticket.id %>">
+                                        <%= ticket.title %>
+                                    </a></h3>
 
-                            <p>ID : <%= ticket.id %>
-                            </p>
-                            <p>Priorité : <%= ticket.priority %>
-                            </p>
-                            <p>Statut : <%= ticket.status %>
-                            </p>
-                            <p>Nombre de commentaires : <%= ticket._count.comments %>
-                            </p>
-                            <% }); %>
+                                <p>ID : <%= ticket.id %>
+                                </p>
+                                <p>Priorité : <%= ticket.priority %>
+                                </p>
+                                <p>Statut : <%= ticket.status %>
+                                </p>
+                                <p>Nombre de commentaires : <%= ticket._count.comments %>
+                                </p>
+                                <% }); %>
+                        </div>
+
+                        <script src="/socket.io/socket.io.js"></script>
+
+                        <script>
+                            const socket = io();
+
+                            async function refreshTickets() {
+                                const response = await fetch("/api/tickets" + window.location.search);
+
+                                if (!response.ok) {
+                                    return;
+                                }
+
+                                const tickets = await response.json();
+
+                                document.getElementById("ticket-count").textContent = tickets.length;
+
+                                const list = document.getElementById("tickets-list");
+                                list.replaceChildren();
+
+                                tickets.forEach(ticket => {
+                                    const title = document.createElement("h3");
+                                    const link = document.createElement("a");
+
+                                    link.href = `/tickets/${ticket.id}`;
+                                    link.textContent = ticket.title;
+
+                                    title.appendChild(link);
+                                    list.appendChild(title);
+
+                                    const priority = document.createElement("p");
+                                    priority.textContent = `Priorité : ${ticket.priority}`;
+                                    list.appendChild(priority);
+
+                                    const id = document.createElement("p");
+                                    id.textContent = `Id : ${ticket.id}`;
+                                    list.appendChild(id);
+
+                                    const status = document.createElement("p");
+                                    status.textContent = `Status : ${ticket.status}`;
+                                    list.appendChild(status);
+
+                                    const comments = document.createElement("p");
+                                    comments.textContent = `Nombre de commentaires : ${ticket._count.comments}`;
+                                    list.appendChild(comments);
+                                });
+                            }
+                            socket.on("connect", () => {
+                                refreshTickets();
+                            });
+
+                            socket.on("connect_error", (error) => {
+                                console.log(error.message);
+                            });
+
+                            socket.on("ticket:created", () => {
+                                refreshTickets();
+                            });
+
+                            socket.on("ticket:updated", () => {
+                                refreshTickets();
+                            });
+
+                        </script>

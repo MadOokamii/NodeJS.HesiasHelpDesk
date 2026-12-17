@@ -69,7 +69,7 @@ router.patch("/tickets/:id", requireAuth, async (req, res) => {
     }
 
     res.json(ticket);
-    });
+});
 
 router.post("/tickets/:id/comments", requireAuth, async (req, res) => {
     const idResult = ticketIdSchema.safeParse(req.params);

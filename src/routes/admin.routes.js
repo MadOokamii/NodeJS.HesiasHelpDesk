@@ -20,18 +20,18 @@ router.post("/admin/users/:id/role", requireAuth, requireRole("ADMIN"), async (r
     const roleResult = updateUserRoleSchema.safeParse(req.body);
 
     if (!idResult.success) {
-        throw new HttpError(400,"Identifiant utilisateur invalide",
+        throw new HttpError(400, "Identifiant utilisateur invalide",
         );
     }
-     if (!roleResult.success) {
-        throw new HttpError(400,"Rôle invalide");
+    if (!roleResult.success) {
+        throw new HttpError(400, "Rôle invalide");
     }
 
-await updateUserRole({
-    id: idResult.data.id,
-    role: roleResult.data.role,
-    user: req.user
-});
+    await updateUserRole({
+        id: idResult.data.id,
+        role: roleResult.data.role,
+        user: req.user
+    });
     res.redirect("/admin");
 });
 router.post("/admin/users/:id/delete", requireAuth, requireRole("ADMIN"), async (req, res) => {
@@ -42,9 +42,9 @@ router.post("/admin/users/:id/delete", requireAuth, requireRole("ADMIN"), async 
         throw new HttpError(400, "Identifiant utilisateur invalide");
     }
 
-await deleteUser({
-    id: idResult.data.id,
-    user: req.user
-});
+    await deleteUser({
+        id: idResult.data.id,
+        user: req.user
+    });
     res.redirect("/admin");
 });

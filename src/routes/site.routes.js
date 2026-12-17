@@ -80,9 +80,7 @@ router.post("/tickets/:id/status", requireAuth, async (req, res) => {
     const idResult = ticketIdSchema.safeParse(req.params);
 
     const statusResult = updateTicketStatusSchema.safeParse(req.body);
-  
-    console.log("Données reçues :", req.body);
-    console.log("Validation Zod :", statusResult);
+
     if (!idResult.success) { throw new HttpError(400, "Identifiant du ticket invalide") }
     if (!statusResult.success) { throw new HttpError(400, "Statut du ticket invalide") }
 
@@ -98,13 +96,13 @@ router.post("/tickets/:id/comments", requireAuth, async (req, res) => {
     const idResult = ticketIdSchema.safeParse(req.params);
     const commentResult = createCommentSchema.safeParse(req.body);
 
-if (!idResult.success) {
-    throw new HttpError(400, "Identifiant du ticket invalide");
-}
+    if (!idResult.success) {
+        throw new HttpError(400, "Identifiant du ticket invalide");
+    }
 
-if (!commentResult.success) {
-    throw new HttpError(400, "Commentaire invalide");
-}
+    if (!commentResult.success) {
+        throw new HttpError(400, "Commentaire invalide");
+    }
 
     const comment = await createComment({
         id: idResult.data.id,
@@ -112,5 +110,5 @@ if (!commentResult.success) {
         text: commentResult.data.text
     });
 
-res.redirect(`/tickets/${comment.ticketId}`);
+    res.redirect(`/tickets/${comment.ticketId}`);
 });

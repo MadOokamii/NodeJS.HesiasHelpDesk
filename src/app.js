@@ -1,10 +1,10 @@
 //importer la bibliothèque Express
 import express from 'express'
 // ici as renomme l'élément router lors de son importation en siteRouter pour éviter un conflit de nom avec l'élément router défini dans ce fichier
-import {router as siteRouter} from './routes/site.routes.js'
-import {router as authRouter} from './routes/auth.routes.js'
+import { router as siteRouter } from './routes/site.routes.js'
+import { router as authRouter } from './routes/auth.routes.js'
 // importer les middlewares de gestion d'erreurs
-import {notFound, errorHandler} from './middlewares/errors.js'
+import { notFound, errorHandler } from './middlewares/errors.js'
 
 //établi un chemin vers le dossier views
 import path from "node:path";

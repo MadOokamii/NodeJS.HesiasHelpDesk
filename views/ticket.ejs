@@ -1,72 +1,125 @@
 <a href="/">Retour à la liste des tickets</a>
 
-<h1>
-    <%= ticket.title %>
-</h1>
-<p>ID : <%= ticket.id %>
-</p>
-<p>
-    <%= ticket.description %>
-</p>
-<p>Priorité : <%= ticket.priority %>
-</p>
-<p>Statut : <%= ticket.status %>
-</p>
-<p>Email de l'auteur : <%= ticket.author.email %>
-</p>
-<p>Date de création : <%= ticket.createdAt %>
-</p>
-<p>Date de modification : <%= ticket.updatedAt %>
-</p>
+<div id="ticket-live">
 
-<p>Technicien : <%= ticket.technician ? ticket.technician.email : "Non assigné" %>
-</p>
 
-<% if ((user.role === "TECH" || user.role === "ADMIN") && (ticket.status === "OUVERT" || ticket.status === "EN_COURS") && (ticket.technicianId === null || ticket.technicianId === user.id || user.role === "ADMIN")) { %>
 
-<form method="POST" action="/tickets/<%= ticket.id %>/assign">
-    <button type="submit">Prendre en charge</button>
-</form>
-<% } %>
 
-<% if ((user.role === "TECH" || user.role === "ADMIN") && (ticket.status === "EN_COURS")) { %>
 
-<form method="POST" action="/tickets/<%= ticket.id %>/status">
-    <input type="hidden" name="status" value="RESOLU">
-    <button type="submit">Résoudre le ticket</button>
-</form>
-<% } %>
-
-<% if ((user.role === "TECH" || user.role === "ADMIN") && (ticket.status === "RESOLU")) { %>
-
-<form method="POST" action="/tickets/<%= ticket.id %>/status">
-    <input type="hidden" name="status" value="FERME">
-    <button type="submit">Fermer le ticket</button>
-</form>
-<% } %>
-
-<% if ((ticket.authorId === user.id) && (ticket.status === "RESOLU")) { %>
-
-<form method="POST" action="/tickets/<%= ticket.id %>/status">
-    <input type="hidden" name="status" value="OUVERT">
-    <button type="submit">Rouvrir le ticket</button>
-</form>
-<% } %>
-
-<h2>Commentaires (<%= ticket.comments.length %>)</h2>
-<% ticket.comments.forEach(comment=> { %>
-
-    <h3>
-        <%= comment.text %>
-    </h3>
-    <p>Auteur : <%= comment.author.email %>
+    <h1>
+        <%= ticket.title %>
+    </h1>
+    <p>ID : <%= ticket.id %>
     </p>
-    <p>Date de publication : <%= comment.createdAt %>
+    <p>
+        <%= ticket.description %>
     </p>
-    <% }); %>
+    <p>Priorité : <%= ticket.priority %>
+    </p>
+    <p>Statut : <%= ticket.status %>
+    </p>
+    <p>Email de l'auteur : <%= ticket.author.email %>
+    </p>
+    <p>Date de création : <%= ticket.createdAt %>
+    </p>
+    <p>Date de modification : <%= ticket.updatedAt %>
+    </p>
 
-    <% if (ticket.status !== "FERME") { %>
-    <form method="POST" action="/tickets/<%= ticket.id %>/comments">
-    <textarea name="text" required></textarea>
-    <button type="submit">Publier le commentaire</button>
-</form><% } %>
+    <p>Technicien : <%= ticket.technician ? ticket.technician.email : "Non assigné" %>
+    </p>
+
+    <% if ((user.role==="TECH" || user.role==="ADMIN" ) && (ticket.status==="OUVERT" || ticket.status==="EN_COURS" ) &&
+        (ticket.technicianId===null || ticket.technicianId===user.id || user.role==="ADMIN" )) { %>
+
+        <form method="POST" action="/tickets/<%= ticket.id %>/assign">
+            <button type="submit">Prendre en charge</button>
+        </form>
+        <% } %>
+
+            <% if ((user.role==="TECH" || user.role==="ADMIN" ) && (ticket.status==="EN_COURS" )) { %>
+
+                <form method="POST" action="/tickets/<%= ticket.id %>/status">
+                    <input type="hidden" name="status" value="RESOLU">
+                    <button type="submit">Résoudre le ticket</button>
+                </form>
+                <% } %>
+
+                    <% if ((user.role==="TECH" || user.role==="ADMIN" ) && (ticket.status==="RESOLU" )) { %>
+
+                        <form method="POST" action="/tickets/<%= ticket.id %>/status">
+                            <input type="hidden" name="status" value="FERME">
+                            <button type="submit">Fermer le ticket</button>
+                        </form>
+                        <% } %>
+
+                            <% if ((ticket.authorId===user.id) && (ticket.status==="RESOLU" )) { %>
+
+                                <form method="POST" action="/tickets/<%= ticket.id %>/status">
+                                    <input type="hidden" name="status" value="OUVERT">
+                                    <button type="submit">Rouvrir le ticket</button>
+                                </form>
+                                <% } %>
+
+                                    <h2>Commentaires (<%= ticket.comments.length %>)</h2>
+                                    <% ticket.comments.forEach(comment=> { %>
+
+                                        <h3>
+                                            <%= comment.text %>
+                                        </h3>
+                                        <p>Auteur : <%= comment.author.email %>
+                                        </p>
+                                        <p>Date de publication : <%= comment.createdAt %>
+                                        </p>
+                                        <% }); %>
+
+                                            <% if (ticket.status !=="FERME" ) { %>
+                                                <form method="POST" action="/tickets/<%= ticket.id %>/comments">
+                                                    <textarea name="text" required></textarea>
+                                                    <button type="submit">Publier le commentaire</button>
+                                                </form>
+                                                <% } %>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+    const socket = io();
+
+    async function refreshTicket() {
+        const response = await fetch(window.location.pathname, {
+            cache: "no-store"
+        });
+
+        if (!response.ok || response.redirected) {
+            return;
+        }
+
+        const html = await response.text();
+
+        const parser = new DOMParser();
+        const newPage = parser.parseFromString(html, "text/html");
+        const currentContent = document.getElementById("ticket-live");
+        const newContent = newPage.getElementById("ticket-live");
+        if (!currentContent || !newContent) {
+            return;
+        }
+        const draft = currentContent.querySelector("textarea")?.value ?? "";
+        currentContent.replaceChildren(...newContent.childNodes);
+        const textarea = currentContent.querySelector("textarea");
+
+        if (textarea) {
+            textarea.value = draft;
+        }
+
+
+    }
+
+    socket.on("connect", () => {
+        refreshTicket();
+    });
+
+    socket.on("ticket:updated", () => {
+        refreshTicket();
+    });
+</script>

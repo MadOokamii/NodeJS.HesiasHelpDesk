@@ -4,8 +4,7 @@ import { authSchema } from "../schemas/auth.schema.js";
 //Créer un utilisateur / Vérifier les identifiants / Générer un JWT
 import { register, signToken, login } from "../services/auth.service.js";
 //Limiter les tentatives abusives
-import rateLimit from "express-rate-limit";
-
+import { rateLimit } from "express-rate-limit";
 export const router = Router(); //crée un routeur idépendant
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, //durée de la fenêtre de limitation, en millisecondes.
@@ -16,7 +15,7 @@ const cookieOptions = {
     sameSite: "lax", //Limite certains envois de cookies entre sites
     maxAge: 2 * 60 * 60 * 1000 //Durée de conservation du cookie, ici deux heures
 };
-router.get("/login", (req, res) => 
+router.get("/login", (req, res) =>
     //router.get déclare une route http get
     //"/login" est l'adresse permettant d'accéder à la page
     res.render("login", { error: null }) //génère le html depuis login.ejs

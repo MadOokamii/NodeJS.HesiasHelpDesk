@@ -12,21 +12,21 @@ import { prisma } from '../db.js';
 import { HttpError } from '../HttpError.js';
 
 //fonction qui génère un token JWT pour un utilisateur donné. Le token contient l'identifiant, l'email et le rôle de l'utilisateur, et est signé avec une clé secrète définie dans les variables d'environnement. Le token expire après 2 heures.
-export function signToken(user) { 
-    const {id, email, role} = user;
+export function signToken(user) {
+  const { id, email, role } = user;
 
-    return jwt.sign({id, email, role}, process.env.JWT_SECRET, {expiresIn: '2h'});
+  return jwt.sign({ id, email, role }, process.env.JWT_SECRET, { expiresIn: '2h' });
 }
 
 //Cette fonction retourne le contenu vérifié du JWT ou déclenche une exception si le jeton est invalide.
 export function verifyToken(token) {
-    return jwt.verify(token, process.env.JWT_SECRET, {
-        algorithms: ['HS256'],
-    });
-    }
+  return jwt.verify(token, process.env.JWT_SECRET, {
+    algorithms: ['HS256'],
+  });
+}
 
 //Fonction d'inscription
-export async function register({ email, password }) { 
+export async function register({ email, password }) {
   const passwordHash = await bcrypt.hash(password, 12);
 
   return await prisma.user.create({

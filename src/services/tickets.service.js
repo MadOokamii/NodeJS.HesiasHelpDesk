@@ -1,6 +1,6 @@
 import { prisma } from "../db.js";
 import { HttpError } from "../HttpError.js";
-
+import { notifyNewTicket, notifyTicketUpdated } from "./notifications.service.js";
 const priorityOrder = {
     HAUTE: 3,
     NORMALE: 2,
@@ -12,7 +12,7 @@ export async function createTicket(
     authorId
 ) {
 
-    return prisma.ticket.create({
+    const ticket = await prisma.ticket.create({
         data: {
             title,
             description,
@@ -21,6 +21,8 @@ export async function createTicket(
 
         }
     });
+    notifyNewTicket();
+    return ticket;
 }
 
 export async function loadTickets({ user, status }) {
@@ -124,7 +126,7 @@ export async function assignTicket({ id, user }) {
         throw new HttpError(403, "Ce ticket est déjà assigné à un autre technicien");
     }
     try {
-        return await prisma.ticket.update({
+        const updatedTicket = await prisma.ticket.update({
             where: {
                 id: ticket.id,
                 status: ticket.status,
@@ -135,6 +137,8 @@ export async function assignTicket({ id, user }) {
                 status: "EN_COURS"
             }
         });
+        notifyTicketUpdated(updatedTicket.authorId);
+        return updatedTicket;
     } catch (error) {
         if (error.code === "P2025") {
             throw new HttpError(409, "Le ticket a été modifié ou supprimé. Actualisez la page.");
@@ -176,7 +180,7 @@ export async function updateTicketStatus({ id, user, status }) {
     }
 
     try {
-        return await prisma.ticket.update({
+        const updatedTicket = await prisma.ticket.update({
             where: {
                 id: ticket.id,
                 status: ticket.status,
@@ -184,6 +188,8 @@ export async function updateTicketStatus({ id, user, status }) {
             },
             data: data
         });
+        notifyTicketUpdated(updatedTicket.authorId);
+        return updatedTicket;
     } catch (error) {
         if (error.code === "P2025") {
             throw new HttpError(409, "Le ticket a été modifié ou supprimé. Actualisez la page.");
@@ -203,20 +209,22 @@ export async function createComment({ id, user, text }) {
     if (ticket.status === "FERME") {
         throw new HttpError(409, "Impossible de commenter un ticket fermé");
     }
-    
-    return prisma.$transaction(async (tx) => {
 
-const result = await tx.ticket.updateMany({
-    where: { id: ticket.id, status: {not: "FERME"} },
-    data: { updatedAt: new Date() }
-});
-if (result.count === 0){throw new HttpError(409,"Le ticket a été fermé ou supprimé entre-temps")}
+    const comment = await prisma.$transaction(async (tx) => {
+
+        const result = await tx.ticket.updateMany({
+            where: { id: ticket.id, status: { not: "FERME" } },
+            data: { updatedAt: new Date() }
+        });
+        if (result.count === 0) { throw new HttpError(409, "Le ticket a été fermé ou supprimé entre-temps") }
         return tx.comment.create({
             data: {
                 text: text,
                 authorId: user.id,
                 ticketId: ticket.id
             }
-         });
+        });
     });
+    notifyTicketUpdated(ticket.authorId);
+    return comment;
 }

@@ -1,5 +1,6 @@
 import { prisma } from "../db.js";
 import { HttpError } from "../HttpError.js";
+import { disconnectUser } from "./notifications.service.js";
 
 export async function loadUsers() {
     return prisma.user.findMany({
@@ -23,7 +24,7 @@ export async function updateUserRole({ id, role, user }) {
     }
     try {
 
-        return await prisma.user.update({
+        const updatedUser = await prisma.user.update({
             where: { id: id },
             data: { role: role },
             select: {
@@ -33,6 +34,8 @@ export async function updateUserRole({ id, role, user }) {
                 createdAt: true
             }
         });
+        disconnectUser(id);
+        return updatedUser;
     } catch (error) {
 
         if (error.code === "P2025") {
@@ -52,12 +55,14 @@ export async function deleteUser({ id, user }) {
         throw new HttpError(403, "Vous ne pouvez pas supprimer votre propre compte")
     }
     try {
-        return await prisma.user.delete({
+        const deletedUser = await prisma.user.delete({
             where: { id: id },
             select: {
                 id: true,
             }
         });
+        disconnectUser(id);
+        return deletedUser;
     } catch (error) {
 
         if (error.code === "P2025") {
