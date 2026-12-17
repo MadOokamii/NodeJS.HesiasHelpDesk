@@ -13,3 +13,6 @@ export const ticketFilterSchema = z.object({
     status: z.enum(["OUVERT", "EN_COURS", "RESOLU", "FERME"]).optional().or(z.literal(""))
 
 });
+export const ticketIdSchema = z.object({
+    id: z.coerce.number().int().positive()
+});

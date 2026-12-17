@@ -63,10 +63,10 @@
 
                 </form>
                 <% tickets.forEach(ticket=> { %>
-
-                    <h3>
+                    <h3><a href="/tickets/<%= ticket.id %>">
                         <%= ticket.title %>
-                    </h3>
+                    </a></h3>
+                    
                     <p>ID : <%= ticket.id %>
                     </p>
                     <p>Priorité : <%= ticket.priority %>

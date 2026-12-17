@@ -1,0 +1,35 @@
+<a href="/">Retour à la liste des tickets</a>
+
+<h1>
+    <%= ticket.title %>
+</h1>
+<p>ID : <%= ticket.id %>
+</p>
+<p>
+    <%= ticket.description %>
+</p>
+<p>Priorité : <%= ticket.priority %>
+</p>
+<p>Statut : <%= ticket.status %>
+</p>
+<p>Email de l'auteur : <%= ticket.author.email %>
+</p>
+<p>Date de création : <%= ticket.createdAt %>
+</p>
+<p>Date de modification : <%= ticket.updatedAt %>
+</p>
+
+<p>Technicien : <%= ticket.technician ? ticket.technician.email : "Non assigné" %>
+</p>
+
+<h2>Commentaires (<%= ticket.comments.length %>)</h2>
+<% ticket.comments.forEach(comment=> { %>
+
+    <h3>
+        <%= comment.text %>
+    </h3>
+    <p>Auteur : <%= comment.author.email %>
+    </p>
+    <p>Date de publication : <%= comment.createdAt %>
+    </p>
+    <% }); %>
