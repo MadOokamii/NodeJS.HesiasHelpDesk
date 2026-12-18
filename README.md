@@ -2,7 +2,7 @@
 
 ## Présentation
 
-Hesias Helpdesk est une application web de gestion de tickets d'incident réalisée dans le cadre du module Node.js à HESIAS.
+Hesias Helpdesk est une application web de gestion de tickets d'incident réalisée dans le cadre du cours Node.js de M1 à HESIAS.
 
 L'objectif est de permettre aux utilisateurs de signaler un problème informatique, de suivre sa résolution et d'échanger avec les techniciens directement depuis l'application.
 
@@ -44,7 +44,7 @@ DATABASE_URL="file:./database.db"
 JWT_SECRET="VotreCleSecrete"
 ```
 
-La valeur de `JWT_SECRET` doit être remplacée par une clé secrète personnelle suffisamment longue.
+La valeur de `JWT_SECRET` doit être remplacée par une clé secrète personnelle.
 
 Il est possible de générer une clé aléatoire avec la commande suivante :
 
@@ -138,3 +138,38 @@ L'application propose également une API JSON permettant d'accéder aux principa
 
 La liste des tickets peut être filtrée à l'aide du paramètre `status`.
 
+## TEMPS REEL
+
+L'application utilise Socket.IO pour permettre la mise à jour des tickets sans avoir à recharger manuellement la page.
+
+Les techniciens voient apparaître les nouveaux tickets directement dans leur liste. Les changements de statut et les nouveaux commentaires sont également actualisés en temps réel chez les utilisateurs concernés.
+
+## SECURITE
+
+Les mots de passe sont hachés avec bcrypt avant d'être enregistrés dans la base de données. L'authentification repose sur un JWT valable deux heures et stocké dans un cookie HttpOnly.
+
+Les droits d'accès sont vérifiés côté serveur en fonction du rôle de l'utilisateur. Les données reçues sont validées avec Zod et le nombre de tentatives de connexion est limité afin de réduire les risques d'attaques par force brute.
+
+La clé secrète utilisée pour signer les JWT est conservée dans un fichier .env qui n'est pas versionné.
+
+## TESTS AUTOMATISES
+Des tests automatisés sont configurés. Il est possible de les déclencher avec la commande npm test. 
+
+Ces tests automatisés couvrent : 
+La validation des données d'un ticket valide
+L'impossibilité de création d'un ticket construit avec un titre vide
+L'impossibilité de créer un ticket avec une priorité invalide
+L'impossibilité d'utiliser un identifiant négatif pour un ticket
+L'impossibilité de créer un commentaire vide
+L'impossibilité de tentative de mise à jour avec un rôle vide. 
+
+Les résultats attendus à ces six tests sont les suivants : 
+ Ticket valide (1.885ms)
+✔ Un ticket ne peut pas être construit avec un titre vide (0.358ms)
+✔ Présence d'une propriété invalide bloquante (0.2929ms)
+✔ Identifiant négatif interdit (0.5442ms)
+✔ Commentaire vide impossible (0.3389ms)
+✔ Absence de rôle bloquante (0.348ms)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
